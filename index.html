@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YA Studio v0.1.0-alpha</title>
+<style>
+:root{--bg:#101014;--bg2:#1A1A22;--p:#8052DF;--pl:#B59AFF;--t:#fff;--t2:#A1A1AA;--bd:#2a2a35;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(16,16,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo b{background:linear-gradient(90deg,var(--p),var(--pl));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hr{display:flex;gap:10px;align-items:center}
+.chip{display:flex;gap:6px;align-items:center;background:var(--bg2);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:13px}
+.chip small{color:var(--pl);font-size:10px;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:var(--bg2);border:1px solid var(--bd);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+main{max-width:960px;margin:0 auto;padding:20px 18px 120px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:8px 0 10px;letter-spacing:-1px}
+h1 span{color:var(--pl)}h2{font-size:18px;margin:26px 0 12px}
+p{color:var(--t2);line-height:1.55;margin:0 0 12px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:20px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.st{text-align:left;transition:.2s;display:flex;flex-direction:column;gap:8px}
+.st:hover{transform:translateY(-3px)}.st.on{border-color:var(--p);box-shadow:0 0 0 2px rgba(128,82,223,.35)}
+.st svg{color:var(--pl)}.st b{font-size:15px}.st span{font-size:12px;color:var(--t2)}
+.up{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--p);border-radius:20px;padding:30px 16px;cursor:pointer;background:rgba(128,82,223,.06)}
+.up:focus-within{outline:2px solid var(--pl)}.up input{position:absolute;opacity:0;width:1px;height:1px}
+.up svg{color:var(--pl)}
+.prev{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#000}
+.btn{background:linear-gradient(90deg,var(--p),#6c3fd0);border:0;border-radius:14px;padding:14px 20px;font-weight:700;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn2{background:transparent;border:1px solid var(--bd);border-radius:12px;padding:8px 14px;color:var(--t2)}
+.note{font-size:12px;color:var(--pl);background:rgba(181,154,255,.08);border-radius:12px;padding:10px 12px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--t2);margin:14px 0 6px}
+input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;color:var(--t);font:inherit}
+input[type=color]{width:60px;height:40px;border:0;background:none}
+.ph{aspect-ratio:1;border-radius:16px;display:grid;place-items:end start;padding:10px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#2b1d52,#8052DF55)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(26,26,34,.96);backdrop-filter:blur(12px);border-top:1px solid var(--bd)}
+nav>div{display:flex;width:100%;max-width:560px;justify-content:space-between}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--t2);padding:6px 10px;border-radius:12px;flex:1}
+nav button.on{color:var(--pl)}nav button:focus-visible,.ib:focus-visible,.st:focus-visible{outline:2px solid var(--pl)}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);font-size:14px}.row span{color:var(--t2)}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+/* YA Studio v0.1.0-alpha — protótipo visual. Nenhuma IA, login, pagamento ou banco de dados. */
+const {useState,useEffect}=React,h=React.createElement;
+const IC={home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+plus:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+spark:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+box:'<rect x="3" y="3" width="18" height="18" rx="3"/>'};
+const I=(n,s=22)=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,dangerouslySetInnerHTML:{__html:IC[n]}});
+const STY=[{id:'Estúdio',d:'Fundo branco ou neutro, ideal para catálogos.',i:'box'},{id:'Ambientado',d:'Produto inserido em um cenário real.',i:'home'},{id:'Criativo',d:'Composições artísticas e diferenciadas.',i:'spark'},{id:'Publicitário',d:'Visual de campanha para anúncios.',i:'zap'}];
+const NAV=[['inicio','Início','home'],['criar','Criar','plus'],['galeria','Galeria','img'],['marca','Minha marca','spark'],['conta','Conta','user']];
+const Note=t=>h('div',{className:'note',role:'note'},t);
+
+function Upload({file,setFile}){
+  const [url,setUrl]=useState(null);
+  useEffect(()=>{if(!file){setUrl(null);return}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u)},[file]);
+  const pick=e=>{const f=e.target.files[0];if(f&&f.type.startsWith('image/'))setFile(f)};
+  return h('div',{className:'card'},
+    file&&url?h('div',null,h('img',{src:url,className:'prev',alt:'Pré-visualização da fotografia selecionada'}),
+      h('div',{className:'row'},h('b',null,file.name),h('span',null,(file.size/1024/1024).toFixed(2)+' MB')),
+      h('button',{className:'btn2',onClick:()=>setFile(null)},'Remover foto'))
+    :h('label',{className:'up',style:{margin:0,color:'var(--t)'}},I('up',34),h('b',null,'Enviar fotografia'),h('span',{style:{color:'var(--t2)',fontSize:13}},'Toque para escolher do celular ou computador'),h('input',{type:'file',accept:'image/*',onChange:pick,'aria-label':'Enviar fotografia'})),
+    Note('Pré-visualização local: a foto fica apenas neste aparelho. Nada é enviado a servidores.'));
+}
+function Styles({sel,setSel}){
+  return h('div',{className:'grid',role:'radiogroup','aria-label':'Estilos de fotografia'},STY.map(s=>h('button',{key:s.id,role:'radio','aria-checked':sel===s.id,className:'card st'+(sel===s.id?' on':''),onClick:()=>setSel(s.id)},I(s.i,26),h('b',null,s.id),h('span',null,s.d))));
+}
+function Inicio({go,file,setFile,sel,setSel}){
+  return h('div',null,h('h1',null,'Grandes imagens. ',h('span',null,'Grandes negócios.')),
+    h('p',null,'Transforme fotos simples dos seus produtos em imagens profissionais, sem precisar de conhecimentos de fotografia ou design.'),
+    Note('Versão demonstrativa (v0.1.0-alpha): a geração de imagens por inteligência artificial ainda não existe.'),
+    h('h2',null,'1. Envie sua foto'),h(Upload,{file,setFile}),
+    h('h2',null,'2. Escolha um estilo'),h(Styles,{sel,setSel}),
+    h('div',{style:{marginTop:20}},h('button',{className:'btn',onClick:()=>go('criar')},'Continuar')));
+}
+function Criar({file,setFile,sel,setSel}){
+  return h('div',null,h('h1',null,'Criar imagem'),h('p',null,'Envie a foto e escolha o estilo desejado.'),
+    h(Upload,{file,setFile}),h('h2',null,'Estilo'),h(Styles,{sel,setSel}),
+    h('div',{style:{marginTop:20}},h('button',{className:'btn',disabled:true,'aria-disabled':true},'Gerar imagem (indisponível nesta versão)')),
+    Note('Resumo: '+(file?'foto selecionada':'nenhuma foto')+' · estilo '+(sel||'não escolhido')+'. A geração por IA será implementada em etapa futura, após sua aprovação.'));
+}
+function Galeria({file}){
+  return h('div',null,h('h1',null,'Galeria'),Note('DEMONSTRATIVO: os quadros abaixo são apenas espaços reservados, não são imagens geradas por IA.'),
+    h('div',{className:'grid'},['Exemplo 1','Exemplo 2','Exemplo 3','Exemplo 4'].map(t=>h('div',{key:t,className:'ph'},t+' · demonstrativo'))),
+    h('p',{style:{marginTop:16}},file?'Sua foto original continua disponível apenas nesta sessão.':'Suas imagens aparecerão aqui no futuro.'));
+}
+function Marca(){
+  const [m,setM]=useState({nome:'',cor:'#8052DF',tom:'Elegante'});
+  return h('div',null,h('h1',null,'Minha marca'),h('p',null,'Cadastre a identidade visual da empresa.'),
+    h('div',{className:'card'},h('label',{htmlFor:'n'},'Nome da empresa'),h('input',{id:'n',type:'text',value:m.nome,placeholder:'Ex.: Doces da Ana',onChange:e=>setM({...m,nome:e.target.value})}),
+    h('label',{htmlFor:'c'},'Cor principal'),h('input',{id:'c',type:'color',value:m.cor,onChange:e=>setM({...m,cor:e.target.value})}),
+    h('label',{htmlFor:'t'},'Tom da marca'),h('select',{id:'t',value:m.tom,onChange:e=>setM({...m,tom:e.target.value})},['Elegante','Divertido','Natural','Moderno'].map(o=>h('option',{key:o},o))),
+    h('div',{style:{marginTop:16,padding:16,borderRadius:14,background:m.cor,fontWeight:700}},m.nome||'Sua marca aqui')),
+    Note('Os dados ficam só na memória desta tela e são perdidos ao recarregar. Nada é salvo.'));
+}
+function Conta(){
+  return h('div',null,h('h1',null,'Conta'),Note('DEMONSTRATIVO: não há login, cadastro nem cobrança nesta versão.'),
+    h('div',{className:'card'},[['Usuário','Visitante (demo)'],['Plano','Gratuito (demo)'],['Créditos','120 (fictício)'],['Versão','v0.1.0-alpha']].map(r=>h('div',{className:'row',key:r[0]},h('span',null,r[0]),h('b',null,r[1])))),
+    h('p',{style:{marginTop:14}},'Privacidade: nenhum dado pessoal é coletado nesta versão. Termos de uso e política de privacidade serão elaborados e deverão ser validados por profissional jurídico.'));
+}
+function App(){
+  const [tab,setTab]=useState('inicio'),[file,setFile]=useState(null),[sel,setSel]=useState('');
+  const go=t=>{setTab(t);window.scrollTo(0,0)};
+  const P={file,setFile,sel,setSel,go};
+  const V={inicio:Inicio,criar:Criar,galeria:Galeria,marca:Marca,conta:Conta}[tab];
+  return h('div',null,
+    h('header',null,h('div',{className:'logo'},'YA ',h('b',null,'Studio')),
+      h('div',{className:'hr'},h('div',{className:'chip',title:'Saldo fictício'},I('zap',16),'120 ',h('small',null,'DEMO')),h('button',{className:'ib','aria-label':'Perfil',onClick:()=>go('conta')},I('user',20)))),
+    h('main',{key:tab},h(V,P)),
+    h('nav',{'aria-label':'Navegação principal'},h('div',null,NAV.map(n=>h('button',{key:n[0],className:tab===n[0]?'on':'','aria-current':tab===n[0]?'page':undefined,onClick:()=>go(n[0])},I(n[2]),n[1])))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script></body></html>
